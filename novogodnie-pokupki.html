@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Новогодние покупки</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        background: #f4f6f0;
+        color: #203d30;
+        margin: 0;
+      }
+      main {
+        max-width: 720px;
+        margin: auto;
+        padding: 20px 15px 60px;
+      }
+      header {
+        background: #194b39;
+        color: white;
+        border-radius: 20px;
+        padding: 24px;
+      }
+      h1 {
+        margin: 8px 0;
+      }
+      header p {
+        color: #d6e6d9;
+      }
+      .stats {
+        display: flex;
+        gap: 8px;
+        margin: 16px 0;
+      }
+      .stat {
+        background: white;
+        border-radius: 12px;
+        padding: 12px;
+        flex: 1;
+        font-size: 13px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 20px;
+      }
+      .store {
+        background: white;
+        border-radius: 16px;
+        margin: 14px 0;
+        padding: 14px 16px;
+      }
+      .store h2 {
+        margin: 4px 0;
+      }
+      .sub {
+        color: #72847a;
+        font-size: 13px;
+      }
+      .dept {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #829389;
+        margin: 18px 0 3px;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #eef1ec;
+        cursor: pointer;
+      }
+      .item input {
+        width: 21px;
+        height: 21px;
+        accent-color: #247351;
+      }
+      .info {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 380px) {
+        .stat {
+          padding: 8px;
+        }
+        .stat strong {
+          font-size: 17px;
+        }
+      }
+      .name {
+        font-weight: 600;
+      }
+      .qty {
+        font-size: 13px;
+        color: #788a7e;
+      }
+      .price {
+        white-space: nowrap;
+      }
+      .item:has(input:checked) .name {
+        text-decoration: line-through;
+        color: #a1aea4;
+      }
+      .note {
+        font-size: 13px;
+        color: #6c7e71;
+      }
+      button {
+        background: white;
+        border: 1px solid #bbcdbf;
+        border-radius: 9px;
+        padding: 10px;
+        color: #315841;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <small>ПРАЗДНИЧНЫЙ СТОЛ · НА ТРОИХ</small>
+        <h1>Новогодние покупки ✨</h1>
+        <p>Ориентир по стоимости всего списка — около 7 200 ₽.</p>
+      </header>
+      <div class="stats">
+        <div class="stat">Куплено<strong id="count"></strong></div>
+        <div class="stat">Осталось<strong id="left"></strong></div>
+        <div class="stat">Весь список<strong id="total"></strong></div>
+      </div>
+      <div id="stores"></div>
+      <p class="note">
+        Цены приблизительные. Отметки сохраняются в этом браузере на этом
+        устройстве.
+      </p>
+      <button id="reset">Сбросить отметки</button>
+    </main>
+    <script>
+      const data = [
+        [
+          "ВкусВилл",
+          [
+            [
+              "Молочные продукты и напитки",
+              [
+                ["Молоко", "2 упаковки по 0,9–1 л", 260],
+                ["Апельсиновый сок", "1 л", 250],
+              ],
+            ],
+            [
+              "Мясо и колбаса",
+              [
+                ["Колбаса", "200–250 г", 300],
+                ["Куриное филе", "800 г: по 400 г на салат и пасту", 600],
+              ],
+            ],
+            [
+              "Овощи",
+              [
+                ["Огурец", "1 шт.", 60],
+                ["Лук", "2 шт.", 50],
+                ["Сладкий перец", "2 шт.", 300],
+                ["Помидоры", "6 средних", 300],
+                ["Помидоры черри", "1 упаковка, около 250 г", 170],
+              ],
+            ],
+            [
+              "Фрукты",
+              [
+                ["Мандарины", "1 кг", 250],
+                ["Апельсины", "0,5 кг", 160],
+                ["Бананы", "0,7 кг", 200],
+                ["Груши", "0,5 кг", 250],
+              ],
+            ],
+            [
+              "Бакалея и сладкое",
+              [
+                ["Фетучини", "1 упаковка", 180],
+                ["Конфеты", "около 200 г", 250],
+                ["Торт", "около 500 г", 650],
+              ],
+            ],
+          ],
+        ],
+        [
+          "Пятёрочка",
+          [
+            [
+              "Бакалея",
+              [
+                [
+                  "Консервированные ананасы",
+                  "1 банка; не меньше 250 г без сиропа",
+                  220,
+                ],
+                ["Майонез", "1 упаковка", 130],
+                ["Сухарики", "1 упаковка", 80],
+                ["Орешки", "около 150 г", 250],
+              ],
+            ],
+            [
+              "Молочные продукты и яйца",
+              [
+                ["Твёрдый сыр для салата", "180–200 г", 220],
+                ["Яйца", "1 десяток", 160],
+                ["Сливки 20%", "200 мл", 170],
+                ["Пармезан или аналог", "упаковка 80–100 г", 180],
+              ],
+            ],
+            [
+              "Рыбные деликатесы",
+              [["Красная икра", "1 банка, около 100 г", 1100]],
+            ],
+          ],
+        ],
+        [
+          "Ермолино",
+          [
+            [
+              null,
+              [
+                ["Сметана 15%", "около 350 г", 120],
+                ["Сливочное масло", "около 180 г", 230],
+              ],
+            ],
+          ],
+        ],
+        ["Перекрёсток", [[null, [["Багет", "1 шт.", 100]]]]],
+      ];
+      const key = "novogodnie-pokupki-v1",
+        fmt = (n) => new Intl.NumberFormat("ru-RU").format(n) + " ₽";
+      let checked = {};
+      try {
+        checked = JSON.parse(localStorage.getItem(key) || "{}") || {};
+      } catch (e) {}
+      let entries = [];
+      const root = document.querySelector("#stores");
+      data.forEach(([store, depts], si) => {
+        const section = document.createElement("section");
+        section.className = "store";
+        const head = document.createElement("h2");
+        head.textContent = store;
+        const sub = document.createElement("div");
+        sub.className = "sub";
+        section.append(head, sub);
+        let group = [];
+        depts.forEach(([dept, items], di) => {
+          if (dept) {
+            const heading = document.createElement("div");
+            heading.className = "dept";
+            heading.textContent = dept;
+            section.append(heading);
+          }
+          items.forEach(([name, qty, price], ii) => {
+            let id = `${si}-${di}-${ii}`,
+              label = document.createElement("label"),
+              box = document.createElement("input"),
+              info = document.createElement("div"),
+              n = document.createElement("div"),
+              q = document.createElement("div"),
+              p = document.createElement("span");
+            label.className = "item";
+            box.type = "checkbox";
+            box.checked = !!checked[id];
+            info.className = "info";
+            n.className = "name";
+            n.textContent = name;
+            q.className = "qty";
+            q.textContent = qty;
+            p.className = "price";
+            p.textContent = fmt(price);
+            info.append(n, q);
+            label.append(box, info, p);
+            section.append(label);
+            let e = { id, box, price };
+            entries.push(e);
+            group.push(e);
+            box.onchange = () => {
+              checked[id] = box.checked;
+              try {
+                localStorage.setItem(key, JSON.stringify(checked));
+              } catch (e) {}
+              update();
+            };
+          });
+        });
+        section.update = () =>
+          (sub.textContent =
+            "Осталось: " +
+            fmt(
+              group
+                .filter((e) => !e.box.checked)
+                .reduce((a, e) => a + e.price, 0),
+            ));
+        root.append(section);
+      });
+      function update() {
+        document.querySelector("#count").textContent =
+          entries.filter((e) => e.box.checked).length + " / " + entries.length;
+        document.querySelector("#left").textContent = fmt(
+          entries
+            .filter((e) => !e.box.checked)
+            .reduce((a, e) => a + e.price, 0),
+        );
+        document.querySelector("#total").textContent = fmt(
+          entries.reduce((a, e) => a + e.price, 0),
+        );
+        document.querySelectorAll(".store").forEach((s) => s.update());
+      }
+      document.querySelector("#reset").onclick = () => {
+        if (confirm("Снять все отметки о покупках?")) {
+          checked = {};
+          entries.forEach((e) => (e.box.checked = false));
+          try {
+            localStorage.removeItem(key);
+          } catch (e) {}
+          update();
+        }
+      };
+      update();
+    </script>
+  </body>
+</html>
