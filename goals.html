@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Текущие цели · Первый месяц</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: #f4f6f0;
+      color: #18392f;
+      font: 16px/1.45 system-ui, sans-serif;
+    }
+    main { max-width: 830px; margin: auto; padding: 32px 16px }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 32px;
+      background: #154837;
+      color: white;
+      border-radius: 24px;
+    }
+    small {
+      color: #c2ec95;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+    h1 {
+      margin: 10px 0 0;
+      max-width: 480px;
+      font-size: clamp(24px, 5vw, 38px);
+      letter-spacing: -.035em;
+      line-height: 1.13;
+      text-wrap: balance;
+    }
+    output {
+      display: grid;
+      place-items: center;
+      width: 116px;
+      aspect-ratio: 1;
+      flex: none;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, #154837 86%, transparent 88%),
+        conic-gradient(#c2ec95 var(--done, 0%), #386453 0);
+      font-size: 22px;
+      font-weight: 650;
+    }
+    h2 { margin: 26px 0 12px; font-size: 21px }
+    ul {
+      list-style: none;
+      background: white;
+      padding: 0 24px;
+      margin: 0;
+      border-radius: 20px;
+      border: 1px solid #e1e7dd;
+    }
+    li { padding: 17px 0 }
+    li + li { border-top: 1px solid #e4eae4 }
+    label { display: flex; gap: 14px; font-weight: 600; cursor: pointer }
+    input { flex: none; width: 21px; height: 21px; margin: 2px 0; accent-color: #207353 }
+    label:has(:checked) { color: #64766c; text-decoration: line-through }
+    textarea {
+      display: block;
+      margin: 8px 0 0 35px;
+      width: calc(100% - 35px);
+      padding: 9px 12px;
+      background: #f6f8f5;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font: inherit;
+      color: inherit;
+      resize: vertical;
+      min-height: 44px;
+      field-sizing: content;
+    }
+    textarea::placeholder { color: #63756d; font-size: 14px }
+    textarea:focus { outline: 2px solid #247351; background: white }
+    footer { color: #53695e; font-size: 14px; margin-top: 15px }
+    #error { position: sticky; top: 0; padding: 12px; background: #ffebce; color: #772d09 }
+    @media (max-width: 540px) {
+      main { padding: 14px 10px }
+      header { padding: 20px 16px; gap: 8px }
+      output { width: 70px; font-size: 15px }
+      ul { padding: 0 14px }
+      h1 { font-size: clamp(19px, 5.6vw, 26px) }
+      small { font-size: 11px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <small>Первый месяц</small>
+        <h1>Получение первых B2B-продаж</h1>
+      </div>
+      <output aria-label="Выполнено целей"></output>
+    </header>
+    <p id="error" role="alert" hidden>Не удалось сохранить данные в браузере. Скопируйте комментарии перед закрытием страницы.</p>
+    <h2>Текущие цели</h2>
+    <ul></ul>
+    <footer>Комментарии и отметки сохраняются автоматически только в этом браузере на этом устройстве.</footer>
+  </main>
+  <script>
+    const goals = {
+      focus: "Сфокусировать Neural Logic на автоматизации документов, закупок и Excel.",
+      demos: "Сделать три работающих демонстрационных примера на синтетических данных.",
+      leads: "Сформировать список из 100 потенциальных заказчиков.",
+      calls: "Провести 10–15 разговоров с руководителями компаний.",
+      pilot: "Предлагать небольшой платный пилот за 15–30 тыс. рублей.",
+      ads: "Продолжить оптимизацию рекламы «Архиведа»."
+    };
+    const list = document.querySelector("ul");
+    const progress = document.querySelector("output");
+    const warning = document.querySelector("#error");
+
+    function updateProgress() {
+      const completed = list.querySelectorAll("input:checked").length;
+      const total = list.children.length;
+      progress.textContent = completed + " из " + total;
+      progress.style.setProperty("--done", (100 * completed / total) + "%");
+    }
+
+    function save(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        warning.hidden = false;
+      }
+    }
+
+    for (const [id, title] of Object.entries(goals)) {
+      const item = document.createElement("li");
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      label.append(checkbox, title);
+      const note = document.createElement("textarea");
+      note.rows = 1;
+      note.placeholder = "Добавить комментарий…";
+      note.setAttribute("aria-label", "Комментарий к цели «" + title + "»");
+      const key = "active.month1." + id;
+      try {
+        checkbox.checked = localStorage.getItem(key + ".done") === "true";
+        note.value = localStorage.getItem(key + ".note") || "";
+      } catch {
+        warning.hidden = false;
+      }
+      checkbox.addEventListener("change", () => {
+        updateProgress();
+        save(key + ".done", checkbox.checked);
+      });
+      note.addEventListener("input", () => save(key + ".note", note.value));
+      item.append(label, note);
+      list.append(item);
+    }
+    updateProgress();
+  </script>
+</body>
+</html>
